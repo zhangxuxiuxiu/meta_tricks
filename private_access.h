@@ -13,22 +13,17 @@
 
 namespace access{
 
-
 // access private fields
 #if __cplusplus >= 201703L
-	template<class Tag, auto memPtr>
+	template<class Tag, auto memPtr, size_t = sizeof(injector::Inject<Tag,std::integral_constant<decltype(memPtr),memPtr>>)>
 #else
-	template<class Tag, class MemPtr, MemPtr memPtr>
+	template<class Tag, class MemPtr, MemPtr memPtr, size_t = sizeof(injector::Inject<Tag,std::integral_constant<MemPtr,memPtr>>)>
 #endif 
-	struct Member{
-		friend decltype(auto) TagMemberPtr(typename injector::Inject<Tag, Member>::type*){
-			return memPtr;
-		}
-	};
+	struct Member{};
 
 	template<class Tag>
 	auto MemFn(){
-		auto memPtr = TagMemberPtr(static_cast<injector::StateOf<Tag>*>(nullptr));
+		auto memPtr = injector::StateOf<Tag>::value;
 		return std::mem_fn(memPtr);
 	}
 
