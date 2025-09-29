@@ -25,16 +25,14 @@ struct TagField{};
 namespace access{ // required by clang that explicit instantiation must be in ns 
 #if __cplusplus >= 201703L
 	template struct Fields<Private,&Private::data, &Private::str, &Private::data2>;
-	template struct Member<TagField, &Private::data>;
-	template struct Member<TagSum, &Private::sum>;
-	template struct Member<TagMinus, &Private::minus>;
 #else 
 	template struct Fields<Private,SubFields<decltype(&Private::data), &Private::data>, SubFields<decltype(&Private::str), &Private::str>, SubFields<decltype(&Private::data2), &Private::data2>>;
-	template struct Member<TagField, decltype(&Private::data), &Private::data>;
-	template struct Member<TagSum, int (Private::*)() const, &Private::sum>;
-	template struct Member<TagMinus,int (Private::*)(int ) const, &Private::minus>;
 #endif
 }
+
+template struct injector::Inject<TagField, std::integral_constant<decltype(&Private::data),&Private::data>>;
+template struct injector::Inject<TagSum, std::integral_constant<decltype(&Private::sum),&Private::sum>>;
+template struct injector::Inject<TagMinus, std::integral_constant<decltype(&Private::minus),&Private::minus>>;
 
 typedef int (Private::*sumFn)() const;
 
