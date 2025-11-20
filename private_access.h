@@ -8,8 +8,13 @@
 #include <tuple>
 #include <functional>
 #include <utility> //forward
+#include <type_traits> //integral_constant
 
 #include "injector.h"
+
+
+#define DECLARE_PRIVATE_MEMBER(Tag, memPtr) 				\
+template struct injector::Inject<Tag, std::integral_constant<decltype(memPtr),memPtr>>;
 
 namespace access{
 	template<class Tag>

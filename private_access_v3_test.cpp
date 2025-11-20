@@ -26,17 +26,10 @@ struct TagSum{};
 struct TagMinus{};
 struct TagData{};
 
-namespace access{ // required by clang that explicit instantiation must be in ns 
-#if __cplusplus >= 201703L
-	template class MemberTag<TagData>::MemberPtr<&Private::data>;
-	template class MemberTag<TagSum>::MemberPtr<&Private::sum>;
-	template class MemberTag<TagMinus>::MemberPtr<&Private::minus>;
-#else 
-	template class MemberTag<TagData>::MemberPtr<decltype(&Private::data),&Private::data>;
-	template class MemberTag<TagSum>::MemberPtr<decltype(&Private::sum),&Private::sum>;
-	template class MemberTag<TagMinus>::MemberPtr<decltype(&Private::minus),&Private::minus>;
-#endif
-}
+DEFINE_PRIVATE_MEMBER(TagData, &Private::data);
+DEFINE_PRIVATE_MEMBER(TagSum, &Private::sum);
+DEFINE_PRIVATE_MEMBER(TagMinus, &Private::minus);
+
 
 typedef int (Private::*sumFn)() const;
 

@@ -9,7 +9,6 @@
 #include<functional>
 
 namespace access{
-
 	template<class Tag>
 	struct MemberTag{
 	#if __cplusplus >= 201703L
@@ -32,3 +31,11 @@ namespace access{
 		return std::mem_fn(memPtr);
 	}
 }
+
+#if __cplusplus >= 201703L						
+#define DEFINE_PRIVATE_MEMBER(Tag, memPtr)				\
+	template struct access::MemberTag<Tag>::MemberPtr<memPtr>;	
+#else 									
+#define DEFINE_PRIVATE_MEMBER(Tag, memPtr)				\
+	template struct access::MemberTag<Tag>::MemberPtr<decltype(memPtr),memPtr>;
+#endif	

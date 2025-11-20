@@ -30,9 +30,9 @@ namespace access{ // required by clang that explicit instantiation must be in ns
 #endif
 }
 
-template struct injector::Inject<TagField, std::integral_constant<decltype(&Private::data),&Private::data>>;
-template struct injector::Inject<TagSum, std::integral_constant<decltype(&Private::sum),&Private::sum>>;
-template struct injector::Inject<TagMinus, std::integral_constant<decltype(&Private::minus),&Private::minus>>;
+DECLARE_PRIVATE_MEMBER(TagField, &Private::data)
+DECLARE_PRIVATE_MEMBER(TagSum, &Private::sum)
+DECLARE_PRIVATE_MEMBER(TagMinus, &Private::minus)
 
 typedef int (Private::*sumFn)() const;
 
