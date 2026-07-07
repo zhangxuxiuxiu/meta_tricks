@@ -4,9 +4,9 @@
 
 #include <type_traits>	// integral_constant
 
-#include "injector.h"
-#include "type_list.h"
-#include "traits.h"
+#include "injector.h" // Inject,StateOf
+#include "type_list.h" // type_list, Index 
+#include "traits.h" // identity
 
 namespace smp{
 

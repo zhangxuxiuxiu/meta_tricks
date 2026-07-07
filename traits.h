@@ -2,6 +2,9 @@
 
 namespace traits{
 
+	template<class... Ts>
+	using void_t = void;
+
 	// detect
 	template< template<class...> class Sfinea, class... Args >
 	struct detect{

@@ -21,6 +21,7 @@ class Private {
 struct TagSum{};
 struct TagMinus{};
 struct TagField{};
+struct TagInt{};
 
 namespace access{ // required by clang that explicit instantiation must be in ns 
 #if __cplusplus >= 201703L
@@ -33,6 +34,7 @@ namespace access{ // required by clang that explicit instantiation must be in ns
 DECLARE_PRIVATE_MEMBER(TagField, &Private::data)
 DECLARE_PRIVATE_MEMBER(TagSum, &Private::sum)
 DECLARE_PRIVATE_MEMBER(TagMinus, &Private::minus)
+DECLARE_PRIVATE_MEMBER(TagInt, 2)
 
 typedef int (Private::*sumFn)() const;
 
@@ -51,6 +53,7 @@ int main(){
 	assert( 12 == access::MemFn<TagField>()(obj));	
 	access::MemFn<TagField>()(obj) = 99;	
 	assert( 99 == access::MemFn<TagField>()(obj));	
-	
+	assert( 2 == injector::StateOf<TagInt>());	
+	std::cout << injector::StateOf<TagInt>() << '\n';
 	return 0;
 }
