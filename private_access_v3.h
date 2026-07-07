@@ -5,37 +5,35 @@
 
 #pragma once
 
-#include<utility>
-#include<functional>
+#include<type_traits> //remove_pointer_t, integral_constant
+#include<functional> //mem_fn
 
-namespace access{
+namespace smp{
 	template<class Tag>
-	struct MemberTag{
-	#if __cplusplus >= 201703L
-		template<auto memPtr>
-	#else
-		template<class MemPtr, MemPtr memPtr>
-	#endif 
-		struct MemberPtr{
-			friend auto TagMemberPtr(MemberTag*){
-				return memPtr;
+	struct Tagger{
+		template<class Value>
+		struct ValueHolder{
+			friend auto TagValue(Tagger*){
+				return static_cast<Value*>(nullptr);
 			}
 		};
-		// declare here so that it can be argument(ie MemberTag) looked up
-		friend auto TagMemberPtr(MemberTag*);
+		// declare here so that it can be argument(ie Tagger) looked up
+		friend auto TagValue(Tagger*);
 	};
 
 	template<class Tag>
+	using TaggedValue = std::remove_pointer_t< decltype( TagValue(static_cast<Tagger<Tag>*>(nullptr)) ) >; 
+}
+
+// why ... here => b' following 'std::integral_constant<decltype(Val), Val>' will be treated as two macro arguments b' of ','
+#define SMP_TAG_VALUE(Tag, ...)	template struct smp::Tagger<Tag>::ValueHolder<__VA_ARGS__>;	
+
+#define DEFINE_PRIVATE_MEMBER(Tag, Val)	SMP_TAG_VALUE(Tag, std::integral_constant<decltype(Val), Val>);	
+
+namespace access{
+	template<class Tag>
 	auto MemFn(){
-		auto memPtr = TagMemberPtr(static_cast<MemberTag<Tag>*>(nullptr));
-		return std::mem_fn(memPtr);
+		return std::mem_fn( smp::TaggedValue<Tag>::value );
 	}
 }
 
-#if __cplusplus >= 201703L						
-#define DEFINE_PRIVATE_MEMBER(Tag, memPtr)				\
-	template struct access::MemberTag<Tag>::MemberPtr<memPtr>;	
-#else 									
-#define DEFINE_PRIVATE_MEMBER(Tag, memPtr)				\
-	template struct access::MemberTag<Tag>::MemberPtr<decltype(memPtr),memPtr>;
-#endif	
